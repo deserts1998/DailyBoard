@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A股市场日报 - 2026-12-15</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                         "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f0f2f5; color: #333; line-height: 1.6; padding: 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white; padding: 30px 40px; border-radius: 12px; margin-bottom: 24px;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header .subtitle { font-size: 14px; opacity: 0.8; }
+        .section {
+            background: white; border-radius: 12px; padding: 24px 30px;
+            margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 20px; color: #1a1a2e; margin-bottom: 16px;
+            padding-bottom: 10px; border-bottom: 2px solid #eef2f7;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 14px; text-align: center; border-bottom: 1px solid #eef2f7; }
+        th { background: #f8f9fb; color: #555; font-weight: 600; font-size: 13px; }
+        tr:hover { background: #fafbfc; }
+        .up { color: #e74c3c; font-weight: bold; }
+        .down { color: #27ae60; font-weight: bold; }
+        .flat { color: #999; }
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px; margin-bottom: 10px;
+        }
+        .stat-card {
+            background: #f8f9fb; border-radius: 8px; padding: 16px; text-align: center;
+        }
+        .stat-card .label { font-size: 13px; color: #888; margin-bottom: 6px; }
+        .stat-card .value { font-size: 24px; font-weight: bold; }
+        .sentiment-bar {
+            height: 8px; border-radius: 4px; background: #eee;
+            margin: 12px 0; overflow: hidden;
+        }
+        .sentiment-fill { height: 100%; border-radius: 4px; }
+        .footer { text-align: center; padding: 20px; color: #999; font-size: 12px; }
+        .tag {
+            display: inline-block; padding: 4px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>A股市场日报</h1>
+        <div class="subtitle">
+            日期: 2026-12-15 | 更新: 21:13:59 | 数据源: 东方财富/腾讯/问财
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>市场数据总览</h2>
+        <table>
+            <thead>
+                <tr><th style="text-align:left">名称</th><th>今年</th><th>本月</th><th>当天</th></tr>
+            </thead>
+            <tbody><tr><td style="text-align:left">A股总数量</td><td>5193%</td><td>3%</td><td>5193</td></tr><tr><td style="text-align:left">A股上涨数量</td><td>1106%</td><td>1%</td><td>2033</td></tr><tr><td style="text-align:left">A股下跌数量</td><td>4081%</td><td>2%</td><td>3006</td></tr><tr><td style="text-align:left">A股零涨幅数量</td><td>6%</td><td>0%</td><td>154</td></tr><tr><td style="text-align:left">涨幅>10%</td><td>791</td><td>0</td><td>35</td></tr><tr><td style="text-align:left">涨幅>5%到10%</td><td>139</td><td>0</td><td>117</td></tr><tr><td style="text-align:left">涨幅>0%到5%</td><td>176</td><td>1</td><td>1881</td></tr><tr><td style="text-align:left">涨幅>-5%到0%</td><td>220</td><td>0</td><td>2855</td></tr><tr><td style="text-align:left">涨幅>-10%到-5%</td><td>301</td><td>0</td><td>146</td></tr><tr><td style="text-align:left">涨幅小于-10%</td><td>3560</td><td>2</td><td>5</td></tr><tr><td style="text-align:left">A股上涨比例</td><td>21.3%</td><td>33.33%</td><td>39.15%</td></tr><tr><td style="text-align:left">A股下跌比例</td><td>78.59%</td><td>66.67%</td><td>57.89%</td></tr><tr><td style="text-align:left">A股算术平均涨幅</td><td>-13.5%</td><td>-16.62%</td><td class="down">-0.25%</td></tr><tr><td style="text-align:left">A股涨幅中位数</td><td>-22.19%</td><td>-23.72%</td><td class="down">-0.36%</td></tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">上证指数</td>
+                        <td class="down">-8.6%</td>
+                        <td class="down">-0.7%</td>
+                        <td class="down">-0.14%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">上证50</td>
+                        <td class="down">-8.35%</td>
+                        <td class="down">-2.25%</td>
+                        <td class="down">-0.64%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">沪深300</td>
+                        <td class="down">-13.79%</td>
+                        <td class="down">-2.23%</td>
+                        <td class="down">-0.17%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">中证500</td>
+                        <td class="down">-12.17%</td>
+                        <td class="up">+0.93%</td>
+                        <td class="up">+0.53%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">中证1000</td>
+                        <td class="down">-18.43%</td>
+                        <td class="flat">0.0%</td>
+                        <td class="up">+0.35%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">科创50</td>
+                        <td class="down">-0.03%</td>
+                        <td class="down">-2.03%</td>
+                        <td class="up">+0.8%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">深证成指</td>
+                        <td class="down">-20.36%</td>
+                        <td class="down">-2.09%</td>
+                        <td class="up">+0.21%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">创业板指</td>
+                        <td class="down">-27.29%</td>
+                        <td class="down">-5.67%</td>
+                        <td class="up">+0.28%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">中证全指</td>
+                        <td class="flat">0.0%</td>
+                        <td class="flat">0.0%</td>
+                        <td class="down">-4.06%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">国证2000</td>
+                        <td class="down">-17.42%</td>
+                        <td class="up">+0.31%</td>
+                        <td class="up">+0.04%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">创业板50</td>
+                        <td class="down">-32.58%</td>
+                        <td class="down">-7.33%</td>
+                        <td class="up">+0.09%</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left;font-weight:600">中证2000</td>
+                        <td class="down">-18.43%</td>
+                        <td class="flat">0.0%</td>
+                        <td class="up">+0.35%</td>
+                    </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>创新高股票（沪交所+深交所，排除北交所）</h2>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="label">创年内新高（当日）</div>
+                <div class="value up">40只</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">其中利润增长</div>
+                <div class="value up">3只</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">创历史新高</div>
+                <div class="value up">10只</div>
+            </div>
+        </div>
+
+        <h3 style="font-size:16px;color:#333;margin:20px 0 10px">📈 创年内新高</h3>
+        
+            <table>
+                <thead><tr><th style="text-align:left">代码</th><th style="text-align:left">名称</th><th>所属行业</th><th style='text-align:center'>利润增长</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align:left">000423</td>
+                        <td style="text-align:left">东阿阿胶</td>
+                        <td>中药Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">000538</td>
+                        <td style="text-align:left">云南白药</td>
+                        <td>中药Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600285</td>
+                        <td style="text-align:left">羚锐制药</td>
+                        <td>中药Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002557</td>
+                        <td style="text-align:left">洽洽食品</td>
+                        <td>休闲食品</td>
+                        <td style='text-align:center'>✓</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002086</td>
+                        <td style="text-align:left">东方海洋</td>
+                        <td>农产品加工</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601098</td>
+                        <td style="text-align:left">中南传媒</td>
+                        <td>出版</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601928</td>
+                        <td style="text-align:left">凤凰传媒</td>
+                        <td>出版</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002014</td>
+                        <td style="text-align:left">永新股份</td>
+                        <td>包装印刷</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002727</td>
+                        <td style="text-align:left">一心堂</td>
+                        <td>医药商业</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603233</td>
+                        <td style="text-align:left">大参林</td>
+                        <td>医药商业</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603883</td>
+                        <td style="text-align:left">老百姓</td>
+                        <td>医药商业</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600901</td>
+                        <td style="text-align:left">江苏金租</td>
+                        <td>多元金融</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603600</td>
+                        <td style="text-align:left">永艺股份</td>
+                        <td>家居用品</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603112</td>
+                        <td style="text-align:left">华翔股份</td>
+                        <td>家电零部件Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603355</td>
+                        <td style="text-align:left">莱克电气</td>
+                        <td>小家电</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603129</td>
+                        <td style="text-align:left">春风动力</td>
+                        <td>摩托车及其他</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603766</td>
+                        <td style="text-align:left">隆鑫通用</td>
+                        <td>摩托车及其他</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">000888</td>
+                        <td style="text-align:left">峨眉山A</td>
+                        <td>旅游及景区</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002293</td>
+                        <td style="text-align:left">罗莱生活</td>
+                        <td>服装家纺</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002563</td>
+                        <td style="text-align:left">森马服饰</td>
+                        <td>服装家纺</td>
+                        <td style='text-align:center'>✓</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002832</td>
+                        <td style="text-align:left">比音勒芬</td>
+                        <td>服装家纺</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600177</td>
+                        <td style="text-align:left">雅戈尔</td>
+                        <td>服装家纺</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600398</td>
+                        <td style="text-align:left">海澜之家</td>
+                        <td>服装家纺</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600801</td>
+                        <td style="text-align:left">华新建材</td>
+                        <td>水泥</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">300787</td>
+                        <td style="text-align:left">海能实业</td>
+                        <td>消费电子</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603080</td>
+                        <td style="text-align:left">新疆火炬</td>
+                        <td>燃气Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601156</td>
+                        <td style="text-align:left">东航物流</td>
+                        <td>物流</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">000598</td>
+                        <td style="text-align:left">兴蓉环境</td>
+                        <td>环境治理</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600323</td>
+                        <td style="text-align:left">瀚蓝环境</td>
+                        <td>环境治理</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601033</td>
+                        <td style="text-align:left">永兴股份</td>
+                        <td>环境治理</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">000333</td>
+                        <td style="text-align:left">美的集团</td>
+                        <td>白色家电</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002003</td>
+                        <td style="text-align:left">伟星股份</td>
+                        <td>纺织制造</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603889</td>
+                        <td style="text-align:left">新澳股份</td>
+                        <td>纺织制造</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600428</td>
+                        <td style="text-align:left">中远海特</td>
+                        <td>航运港口</td>
+                        <td style='text-align:center'>✓</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601083</td>
+                        <td style="text-align:left">锦江航运</td>
+                        <td>航运港口</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601298</td>
+                        <td style="text-align:left">青岛港</td>
+                        <td>航运港口</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601886</td>
+                        <td style="text-align:left">江河集团</td>
+                        <td>装修装饰Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">001965</td>
+                        <td style="text-align:left">招商公路</td>
+                        <td>铁路公路</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601816</td>
+                        <td style="text-align:left">京沪高铁</td>
+                        <td>铁路公路</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600060</td>
+                        <td style="text-align:left">海信视像</td>
+                        <td>黑色家电</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                </tbody>
+            </table>
+        
+        <div style="margin-top:16px;padding:16px;background:#f8f9fb;border-radius:8px">
+            <h4 style="font-size:14px;color:#333;margin-bottom:10px">当日创新高板块分布（做多行业）</h4>
+            <ul style="list-style:none;padding:0;margin:0"><li><strong>服装家纺</strong> (5只): 罗莱生活, 森马服饰, 比音勒芬, 雅戈尔, 海澜之家</li><li><strong>中药Ⅱ</strong> (3只): 东阿阿胶, 云南白药, 羚锐制药</li><li><strong>医药商业</strong> (3只): 一心堂, 大参林, 老百姓</li><li><strong>环境治理</strong> (3只): 兴蓉环境, 瀚蓝环境, 永兴股份</li><li><strong>航运港口</strong> (3只): 中远海特, 锦江航运, 青岛港</li><li><strong>出版</strong> (2只): 中南传媒, 凤凰传媒</li><li><strong>摩托车及其他</strong> (2只): 春风动力, 隆鑫通用</li><li><strong>纺织制造</strong> (2只): 伟星股份, 新澳股份</li><li><strong>铁路公路</strong> (2只): 招商公路, 京沪高铁</li><li><strong>休闲食品</strong> (1只): 洽洽食品</li><li><strong>农产品加工</strong> (1只): 东方海洋</li><li><strong>包装印刷</strong> (1只): 永新股份</li><li><strong>多元金融</strong> (1只): 江苏金租</li><li><strong>家居用品</strong> (1只): 永艺股份</li><li><strong>家电零部件Ⅱ</strong> (1只): 华翔股份</li><li><strong>小家电</strong> (1只): 莱克电气</li><li><strong>旅游及景区</strong> (1只): 峨眉山A</li><li><strong>水泥</strong> (1只): 华新建材</li><li><strong>消费电子</strong> (1只): 海能实业</li><li><strong>燃气Ⅱ</strong> (1只): 新疆火炬</li><li><strong>物流</strong> (1只): 东航物流</li><li><strong>白色家电</strong> (1只): 美的集团</li><li><strong>装修装饰Ⅱ</strong> (1只): 江河集团</li><li><strong>黑色家电</strong> (1只): 海信视像</li></ul>
+        </div>
+
+        <h3 style="font-size:16px;color:#333;margin:20px 0 10px">🏆 创历史新高</h3>
+        
+            <table>
+                <thead><tr><th style="text-align:left">代码</th><th style="text-align:left">名称</th><th>所属行业</th><th style='text-align:center'>利润增长</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td style="text-align:left">600285</td>
+                        <td style="text-align:left">羚锐制药</td>
+                        <td>中药Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">002014</td>
+                        <td style="text-align:left">永新股份</td>
+                        <td>包装印刷</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600901</td>
+                        <td style="text-align:left">江苏金租</td>
+                        <td>多元金融</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603112</td>
+                        <td style="text-align:left">华翔股份</td>
+                        <td>家电零部件Ⅱ</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603129</td>
+                        <td style="text-align:left">春风动力</td>
+                        <td>摩托车及其他</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">603766</td>
+                        <td style="text-align:left">隆鑫通用</td>
+                        <td>摩托车及其他</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600801</td>
+                        <td style="text-align:left">华新建材</td>
+                        <td>水泥</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">600323</td>
+                        <td style="text-align:left">瀚蓝环境</td>
+                        <td>环境治理</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">000333</td>
+                        <td style="text-align:left">美的集团</td>
+                        <td>白色家电</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:left">601298</td>
+                        <td style="text-align:left">青岛港</td>
+                        <td>航运港口</td>
+                        <td style='text-align:center'></td>
+                    </tr>
+                </tbody>
+            </table>
+    </div>
+
+    <div class="section">
+        <h2>市场情绪总结</h2>
+        <div style="padding:10px 0">
+            <p><strong>市场情绪:</strong> <span class="tag" style="background:#2980b9">偏弱震荡</span></p>
+            <p style="margin-top:10px"><strong>两市总成交额:</strong> 13403.18亿</p>
+            <p><strong>上涨比例:</strong> 39.15%</p>
+            <p><strong>平均涨幅:</strong> <span class="down">-0.25%</span></p>
+            <p><strong>中位数涨幅:</strong> <span class="down">-0.36%</span></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        报告生成时间: 2026-12-15 21:13:59<br>
+        数据来源: 东方财富、腾讯财经、同花顺问财（免费公开数据）<br>
+        创历史新高数据来源于同花顺问财
+    </div>
+</div>
+</body>
+</html>
