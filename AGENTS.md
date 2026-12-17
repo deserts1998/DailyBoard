@@ -1,13 +1,13 @@
 # DailyBoard
 
-> 最后更新: 2026-10-12 | 当前分支: main（与 origin/main 同步）| 当前阶段: 四个模块全部上线、CI 全自动运行；日常只需维护 monitor 的人工填报字段
+> 最后更新: 2026-12-17 | 当前分支: main（与 origin/main 同步）| 当前阶段: 四个模块全部上线、CI 全自动运行；仓库托管在 deserts1998 账号；日常只需维护 monitor 的人工填报字段
 
 ## 是什么
 
 个人数据看板仓。所有内容由 GitHub Actions 定时抓取 → 生成静态页 → 直接提交 main → GitHub Pages 部署，无需人工参与。
 
-- 线上: https://panhaoneo.github.io/DailyBoard/
-- 仓库: `git@github.com:panhaoneo/DailyBoard.git`（SSH 协议）
+- 线上: https://deserts1998.github.io/DailyBoard/
+- 仓库: `git@github-deserts1998:deserts1998/DailyBoard.git`（SSH 别名，见 `~/.ssh/config`，用仓库 deploy key 授权）；旧仓 `panhaoneo/DailyBoard` 保留为只读备份（四个 workflow 均为 disabled_manually，不会再跑）
 - 四模块: 新闻联播文字版 `xwlb/`、A股市场日报 `daily-markt-report/`、新事物看板 `new-things/`、数据跟踪面板 `monitor/`（个股 3 只 + 猪周期主题）
 - 线上子入口: `/xwlb/`、`/market/`、`/new-things/`、`/monitor/`
 
@@ -35,13 +35,13 @@
 
 ## 环境与依赖
 
-- 本机: Python 3.10.4（pyenv）、Node v24、gh CLI 已登录（panhaoneo）
+- 本机: Python 3.10.4（pyenv）、Node v24、gh CLI 已登录（活跃账号 deserts1998，panhaoneo 仍保留可用 `gh auth switch` 切换）
 - CI 固定: Python 3.11 / Node 20 —— 代码需保持 3.10 兼容（见已知坑 8）
 - 依赖安装:
   - `pip install -r monitor/requirements.txt`（仅 requests）
   - `pip install -r daily-markt-report/requirements.txt`（requests + akshare，akshare 仅回退用）
   - `cd xwlb && npm ci`（cheerio）
-- 本地 shell（`~/.zshrc`）: `IWENCAI_API_KEY`、`IWENCAI_BASE_URL` 两个环境变量（本地跑 market report 时需要；值不写在本文档）
+- 本机 shell: 当前 Mac 上**没有** `IWENCAI_*` 变量（旧 Linux 机器的 `~/.zshrc` 才有）；本地跑 market report 需临时 export，缺 key 时自动回退 THS/AKShare 源
 
 ## 常用命令
 
@@ -51,12 +51,12 @@
 - 构建新事物看板: `cd new-things && python3 build.py`
 - 手动触发 CI: `gh workflow run monitor-update.yml`（同名命令可触发其它三个 workflow）
 - 查看/跟踪 CI: `gh run list --limit 5`；`gh run watch <run-id> --exit-status`
-- 线上验证: `curl -sL -o /dev/null -w "%{http_code}\n" https://panhaoneo.github.io/DailyBoard/monitor/`
+- 线上验证: `curl -sL -o /dev/null -w "%{http_code}\n" https://deserts1998.github.io/DailyBoard/monitor/`
 
 ## 凭证与数据
 
 - GitHub repo secrets: `IWENCAI_API_KEY`（由 market-report.yml 注入环境变量同名使用）
-- 本机 `~/.zshrc`: `IWENCAI_API_KEY` / `IWENCAI_BASE_URL`（换机需手动带）
+- `IWENCAI_API_KEY` 目前只存在于 GitHub repo secret，本机没有副本；本地调试问财源需自行 export
 - 问财 skillhub CLI 安装在项目外: `~/.iwencai-skillhub/`（换机需手动带或重装；历史坑见下）
 - 无需密钥的公开数据源: 东财、新浪、上交所、玄田数据（xt.yangzhu.vip）、新猪派（xinmunet.com）——具体端点见各 fetcher 注释
 - 入库产物即"数据备份": `monitor/state/`、`monitor/docs/`、`daily-markt-report/cache|output/`、`xwlb/content|docs/`、`new-things/docs/` —— 目录复制即可带走
@@ -98,9 +98,9 @@
 ## 迁移到新机器（清单）
 
 1. `rsync -a` 整个目录（带隐藏文件）；重点确认 `.git`、`.github`、`.qoder`、`monitor/state`、`skills/` 都在 —— `skills/` 被 gitignore，只能靠目录复制带走。
-2. 手动带（不在项目目录内）: `~/.iwencai-skillhub/`；`~/.zshrc` 中 IWENCAI_* 两行；如需 `--resume` 旧会话再加 `~/.qoder-cn/projects/-home-pan-DailyBoard/`。
-3. 新机准备: SSH key 加 GitHub 或 `gh auth login`（git 走 SSH）；Python 3.10+、Node 20+；`pip install -r monitor/requirements.txt`、`cd xwlb && npm ci`。
-4. 接管自检（一条命令批量核验）: `git status` 与 origin 同步 → `cd monitor && python3 build.py` 能生成 5 个页面 → `curl -sI https://panhaoneo.github.io/DailyBoard/` 和各子入口 200。
+2. 手动带（不在项目目录内）: `~/.iwencai-skillhub/`；`~/.ssh/config` 中的 `github-deserts1998` 别名 + 对应私钥；如需 `--resume` 旧会话再加 `~/.qoder-cn/projects/` 下对应会话目录。
+3. 新机准备: 生成 SSH key 并以 **repo deploy key**（读写）加到 `deserts1998/DailyBoard`，`gh auth login` 切到 deserts1998；Python 3.10+、Node 20+；`pip install -r monitor/requirements.txt`、`cd xwlb && npm ci`。
+4. 接管自检（一条命令批量核验）: `git status` 与 origin 同步 → `cd monitor && python3 build.py` 能生成 5 个页面 → `curl -sI https://deserts1998.github.io/DailyBoard/` 和各子入口 200。
 
 ## 变更记录
 
@@ -108,3 +108,4 @@
 - 2026-09-24: 新增已知坑 11（GitHub 调度器实测：定时任务延迟 3~5 小时派发、任务本身很快、运行全 success，页面实际发布时间较 cron 整体后移）。
 - 2026-10-12: monitor 新增跟踪卡系统（cards.py + cards/{code}.md）：状态三态/四门槛/五问/证伪/指标字典/事件流/复盘三问/交易纪律，松发 603268 已建样例卡并迁移原 JSON 事件；总览页加状态灯/最近事件/证伪警示。
 - 2026-10-13: 松发 603268 订单/新闻全量化：订单逐笔升级为龙船订单库导出的 70 笔全量表（船型分层条形图）；新增 fetch_news.py 自动抓 imarine 搜索「恒力重工」（220 条，含《船厂订单汇总》周报）+「订单新闻动态」区块（月度分布+最新 20 条）；monitor-update.yml 增加抓取步骤并 git add monitor/data/。
+- 2026-12-17: 仓库迁移至 deserts1998（新建仓推送 main + gh-pages 全历史；旧仓 panhaoneo/DailyBoard 保留只读备份，其 workflow 早在 12-11 被手动全部禁用、不再运行）。新仓 Pages 为 Actions workflow 部署模式；本地 origin 指向新仓（SSH 别名 github-deserts1998 + deploy key），新增 old-github 远程指向旧仓。`IWENCAI_API_KEY` secret 因本机无副本暂未写入新仓，需手动补。

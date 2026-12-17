@@ -9,7 +9,7 @@ import re
 from datetime import datetime
 
 OUTPUT_DIR = "output"
-REPO_BASE = "https://github.com/panhaoneo/DailyBoard/blob/main/daily-markt-report/output"
+REPO_BASE = "https://github.com/deserts1998/DailyBoard/blob/main/daily-markt-report/output"
 
 
 def build_index():
