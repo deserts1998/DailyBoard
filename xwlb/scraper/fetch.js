@@ -1,11 +1,6 @@
 import https from 'node:https';
 import http from 'node:http';
 
-// mrxwlb.com currently serves an expired TLS certificate; this scraper is a
-// read-only consumer of that single known host, so we skip verification here
-// rather than globally. If the site fixes its cert, set this back to true.
-const TLS_OPTIONS = { rejectUnauthorized: false };
-
 // Cloudflare (cn.govopendata.com) blocks requests with bot-like headers,
 // so send a realistic browser profile by default.
 const DEFAULT_HEADERS = {
@@ -20,7 +15,6 @@ export function fetch(url, options = {}) {
   return new Promise((resolve, reject) => {
     const mod = url.startsWith('https') ? https : http;
     const req = mod.get(url, {
-      ...TLS_OPTIONS,
       headers: options.rawHeaders || {
         ...DEFAULT_HEADERS,
         ...options.headers,

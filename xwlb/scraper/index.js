@@ -4,16 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const BASE_URL = 'http://mrxwlb.com';
 const GOV_BASE_URL = 'https://cn.govopendata.com/xinwenlianbo';
-
-function buildUrl(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const encoded = `${y}%e5%b9%b4${m}%e6%9c%88${d}%e6%97%a5%e6%96%b0%e9%97%bb%e8%81%94%e6%92%ad%e6%96%87%e5%ad%97%e7%89%88`;
-  return `${BASE_URL}/${y}/${m}/${d}/${encoded}/`;
-}
+const CCTV_BASE_URL = 'https://tv.cctv.com/lm/xwlb';
 
 function buildGovUrl(date) {
   const y = date.getFullYear();
@@ -29,60 +21,11 @@ function buildBaidayaUrl(date) {
   return `https://baidaya.cn/api/xinwenlianbo/${y}-${m}-${d}`;
 }
 
-function htmlToMarkdown(html, dateStr) {
-  const $ = cheerio.load(html);
-  const content = $('.entry-content');
-  if (!content.length) return null;
-
-  content.find('script, style, .sharedaddy, .jp-relatedposts').remove();
-
-  const lines = [];
-  lines.push(`# ${dateStr} 新闻联播文字版`);
-  lines.push('');
-  lines.push(`> 来源：[每日新闻联播](${BASE_URL})`);
-  lines.push('');
-
-  content.children().each((_, el) => {
-    const tag = el.tagName;
-    if (tag === 'p') {
-      const text = $(el).text().trim();
-      if (!text) return;
-      const strong = $(el).find('strong');
-      if (strong.length) {
-        const strongText = strong.text().trim();
-        if (strongText.includes('主要内容') || strongText.includes('文字版全文')) {
-          lines.push(`**${strongText}**`);
-          lines.push('');
-          return;
-        }
-        const before = $(el).clone();
-        before.find('strong').remove();
-        const beforeText = before.text().trim();
-        if (beforeText) lines.push(beforeText);
-        lines.push('');
-        lines.push(`## ${strongText}`);
-        lines.push('');
-        const after = strong.next();
-        if (after.length && after[0].tagName !== 'strong') {
-          // remaining text in p after strong is handled by next iterations
-        }
-        return;
-      }
-      lines.push(text);
-      lines.push('');
-    } else if (tag === 'ul' || tag === 'ol') {
-      $(el).find('li').each((__, li) => {
-        lines.push(`- ${$(li).text().trim()}`);
-      });
-      lines.push('');
-    } else if (tag === 'h1' || tag === 'h2' || tag === 'h3') {
-      const level = parseInt(tag[1]) + 1;
-      lines.push(`${'#'.repeat(level)} ${$(el).text().trim()}`);
-      lines.push('');
-    }
-  });
-
-  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+function buildCctvDayUrl(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${CCTV_BASE_URL}/day/${y}${m}${d}.shtml`;
 }
 
 function govHtmlToMarkdown(html, dateStr) {
@@ -172,18 +115,109 @@ function baidayaToMarkdown(text, dateStr) {
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchCctvPage(url) {
+  const res = await fetch(url, {
+    timeout: 15000,
+    headers: { Referer: `${CCTV_BASE_URL}/` },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
+}
+
+// 央视网：day 页列出当日全部视频稿链接（第 1 条是导读页，其余是各条新闻）→ 逐页抓标题 + 正文
+async function scrapeCctv(date, dateStr) {
+  const dayUrl = buildCctvDayUrl(date);
+  console.log(`Fetching: ${dateStr} -> ${dayUrl} (cctv)`);
+  const dayHtml = await fetchCctvPage(dayUrl);
+  const links = [];
+  for (const m of dayHtml.matchAll(/href="(https:\/\/tv\.cctv\.com\/\d{4}\/\d{2}\/\d{2}\/VIDE\w+\.shtml)"/g)) {
+    if (!links.includes(m[1])) links.push(m[1]);
+  }
+  if (links.length < 2) throw new Error(`day page has ${links.length} link(s), not published yet`);
+
+  const [guideUrl, ...newsUrls] = links;
+
+  let abstract = '';
+  try {
+    const $g = cheerio.load(await fetchCctvPage(guideUrl));
+    abstract = $g('.nrjianjie_shadow p').map((_, el) => $g(el).text().trim()).get().filter(Boolean).join('\n\n');
+  } catch (err) {
+    console.log(`  cctv guide page failed: ${err.message}`);
+  }
+
+  const sections = [];
+  let emptyCount = 0;
+  for (const url of newsUrls) {
+    let title = '';
+    let body = '';
+    for (let attempt = 1; attempt <= 2 && !title; attempt++) {
+      try {
+        const html = await fetchCctvPage(url);
+        const $ = cheerio.load(html);
+        title = $('div.tit').first().text().trim().replace(/^\[视频\]\s*/, '');
+        const area = $('#content_area');
+        area.find('script, style, iframe').remove();
+        const paras = [];
+        area.find('p').each((_, p) => {
+          const t = $(p).text().trim();
+          if (t) paras.push(t);
+        });
+        if (!paras.length) {
+          const t = area.text().trim();
+          if (t) paras.push(t);
+        }
+        body = paras.join('\n\n');
+      } catch (err) {
+        if (attempt === 2) console.log(`  cctv detail failed: ${url} (${err.message})`);
+        else await sleep(2000);
+      }
+    }
+    if (!title) continue;
+    if (!body) emptyCount++;
+    sections.push({ title, body });
+  }
+
+  // 校验门：央视改版或页面不全时宁可失败去走回退源
+  if (sections.length < 8) throw new Error(`only ${sections.length} articles parsed (expect >= 8)`);
+  if (emptyCount / sections.length > 0.3) throw new Error(`${emptyCount}/${sections.length} articles with empty body`);
+
+  const lines = [];
+  lines.push(`# ${dateStr} 新闻联播文字版`);
+  lines.push('');
+  lines.push(`> 来源：[央视网 新闻联播](${CCTV_BASE_URL}/)`);
+  lines.push('');
+  if (abstract) {
+    lines.push('## 本期节目主要内容');
+    lines.push('');
+    lines.push(abstract);
+    lines.push('');
+  }
+  for (const { title, body } of sections) {
+    lines.push(`## ${title}`);
+    lines.push('');
+    if (body) {
+      lines.push(body);
+      lines.push('');
+    }
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+
 async function scrapeDate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   const dateStr = `${y}年${m}月${d}日`;
 
-  // 数据源按顺序尝试：主源 → govopendata直连 → baidaya → 代理1(allorigins) → 代理2(jina)
-  // govopendata 对机房IP有 Cloudflare JS 质询(403)，机房环境需走代理
+  // 数据源按顺序尝试：央视网官方 → govopendata直连 → baidaya → 代理1(allorigins) → 代理2(jina)
+  // 央视网是权威源，本机与 GitHub Actions 机房均可直连（2026-12 起为首选；mrxwlb 域名已过期移除）
+  // govopendata/baidaya 对机房IP 403（Cloudflare），机房只能靠代理，但公共代理不稳定，仅作回退
   // jina 拒绝类浏览器请求头(403)，需用极简头
   const govUrl = buildGovUrl(date);
   const sources = [
-    { name: 'mrxwlb', url: buildUrl(date), toMd: htmlToMarkdown },
+    { name: 'cctv', scrape: () => scrapeCctv(date, dateStr) },
     { name: 'govopendata', url: govUrl, toMd: govHtmlToMarkdown },
     { name: 'baidaya', url: buildBaidayaUrl(date), toMd: baidayaToMarkdown },
     {
@@ -201,27 +235,31 @@ async function scrapeDate(date) {
     },
   ];
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const MAX_ATTEMPTS = 3;
 
   for (const source of sources) {
     let md = null;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const retryNote = attempt > 1 ? ` (retry ${attempt}/${MAX_ATTEMPTS})` : '';
-      console.log(`Fetching: ${dateStr} -> ${source.url} (${source.name})${retryNote}`);
       try {
-        const res = await fetch(source.url, {
-          headers: source.headers,
-          rawHeaders: source.rawHeaders,
-          timeout: source.timeout,
-        });
-        if (!res.ok) {
-          console.log(`  HTTP ${res.status}`);
-          if (attempt < MAX_ATTEMPTS) { await sleep(5000 * attempt); continue; }
-          break;
+        if (source.scrape) {
+          if (attempt > 1) console.log(`  Retrying ${source.name}${retryNote}`);
+          md = await source.scrape();
+        } else {
+          console.log(`Fetching: ${dateStr} -> ${source.url} (${source.name})${retryNote}`);
+          const res = await fetch(source.url, {
+            headers: source.headers,
+            rawHeaders: source.rawHeaders,
+            timeout: source.timeout,
+          });
+          if (!res.ok) {
+            console.log(`  HTTP ${res.status}`);
+            if (attempt < MAX_ATTEMPTS) { await sleep(5000 * attempt); continue; }
+            break;
+          }
+          const html = await res.text();
+          md = source.toMd(html, dateStr);
         }
-        const html = await res.text();
-        md = source.toMd(html, dateStr);
         if (!md) {
           console.log('  No content found');
           if (attempt < MAX_ATTEMPTS) { await sleep(5000 * attempt); continue; }
@@ -302,4 +340,4 @@ if (isDirectRun) {
   main().catch(console.error);
 }
 
-export { htmlToMarkdown, govHtmlToMarkdown, jinaToMarkdown, baidayaToMarkdown };
+export { govHtmlToMarkdown, jinaToMarkdown, baidayaToMarkdown };

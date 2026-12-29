@@ -18,7 +18,7 @@
   - `market-report.yml` — 工作日 UTC 08:00（北京 16:00）生成日报；注入 repo secret `IWENCAI_API_KEY`
   - `monitor-update.yml` — 每天 UTC 02:00（北京 10:00）构建监控面板；commit `monitor/docs/` + `monitor/state/`
   - `deploy-pages.yml` — push main 触发，且在三个数据 workflow 完成后（workflow_run）再触发一次；构建 `_site/` 并部署
-- `xwlb/` — `scraper/index.js`（抓取主逻辑 + 多源回退链）、`scraper/fetch.js`（HTTP 封装 + TLS 特例）、`scraper/build-site.js`（生成站点）；`content/*.md` 归档、`docs/` 站点产物（均入库）
+- `xwlb/` — `scraper/index.js`（抓取主逻辑 + 多源回退链，首选央视网 `scrapeCctv`：day 页列链接 → 导读页摘要 + 逐条详情页抓标题/正文，带校验门≥8条且空正文≤30%）、`scraper/fetch.js`（HTTP 封装 + 浏览器请求头伪装）、`scraper/build-site.js`（生成站点）；`content/*.md` 归档、`docs/` 站点产物（均入库）
 - `daily-markt-report/` — `main.py` 入口；`config.py`（API 地址）；`data_fetcher.py`（东财全市场快照 + Sina 回退）；`market_stats.py`（统计）；`iwencai_fetcher.py`（创历史新高，问财 API，失败回退 THS/AKShare）；`report_generator.py`；`build_index.py`（output 索引页）；`cache/*.json`、`output/*`（增量缓存与产物，均入库）
 - `new-things/` — 极简：`build.py` 把 `content/*.md` 转成 `docs/`
 - `monitor/` — 最活跃模块
@@ -78,8 +78,8 @@
    `git stash push -m wip -- .qoder/settings.local.json` → `git pull --rebase` → 冲突文件取舍：`git checkout --ours <file>` = 保留远程/CI 版本；`git checkout --theirs <file>` = 保留你本次本地提交的版本 → `git add` → `GIT_EDITOR=true git rebase --continue` → `git push` → `git stash pop`
 4. **提交生成页前先看 diff**：本地跑东财行情失败时会生成"无报价"页面，不要用它覆盖 CI 的好版本（发现降级就 `git checkout -- <file>` 还原后再提交其余文件）。
 5. **GITHUB_TOKEN 的 push 不触发其它 workflow** — 所以 deploy-pages.yml 同时监听 `push` 和 `workflow_run`（这是刻意设计，不是冗余）。
-6. **xwlb 源链的历史环境坑**（改 `scraper/index.js` 回退链前必读）：mrxwlb.com 证书过期（`fetch.js` 里 `rejectUnauthorized: false` 是针对该单域的刻意设置）；govopendata 有 Cloudflare 挑战（机房 IP 403，靠 allorigins 代理绕过，慢、超时给 45s）；r.jina.ai 必须用极简请求头否则 403；baidaya 免费仅覆盖近 ~9 天（更早要登录）。
-7. **cron 时点有业务含义**: xwlb 定北京 23:50 是因为 mrxwlb 约 23:45 才更新当天文字版；monitor 定北京 10:00 是因为玄田当日猪价约 9:00 前更新。调整前先确认数据源更新时点。
+6. **xwlb 源链的历史环境坑**（改 `scraper/index.js` 回退链前必读）：**主源是央视网**（`tv.cctv.com/lm/xwlb/day/YYYYMMDD.shtml` → `VIDE*.shtml` 详情页，`div.tit` 标题 + `#content_area` 正文；本机与 GitHub 机房均可直连，2026-12-29 起）；mrxwlb.com **域名已过期**（DNS 指到 expired.hichina.com），源已移除，`fetch.js` 不再有 `rejectUnauthorized: false` 特例；govopendata/baidaya 对机房 IP 有 Cloudflare 403（住宅 IP 可直连），allorigins 代理时好时坏（522/500）、jina 403，均仅作回退；baidaya 免费仅覆盖近 ~9 天（更早要登录）。央视网改版排查点见 `scrapeCctv` 里的选择器（校验门失败会抛错走回退源）。
+7. **cron 时点有业务含义**: xwlb 定北京 23:50 最早是因为 mrxwlb 约 23:45 才更新（现主源央视网在 19:30 联播结束后即有文字稿，23:50 保留不变，靠调度延迟与 3 天回补兜底）；monitor 定北京 10:00 是因为玄田当日猪价约 9:00 前更新。调整前先确认数据源更新时点。
 8. **保持 Python 3.10 兼容**: 别用嵌套同引号 f-string（3.12 语法）等新特性——本机 3.10.4 会直接语法报错。
 9. **问财 key 缺失时的降级**: market report 的"创历史新高"会自动回退 THS/AKShare 源，页面不空但口径略不同；iwencai skillhub CLI 曾因命名空间冲突需要用 `touch ~/.iwencai-skillhub/cli/__init__.py` 修复。
 10. **玄田接口口径**: `getzhujiahitsdata` 仅支持 ptype 1-5（日频价格）；`getmapdata` 的生猪产能止于 2025-10（陈旧），所以能繁母猪季度值改走新猪派 lab 页文本解析；新浪期货行情需带 Referer 头。
@@ -109,3 +109,4 @@
 - 2026-10-12: monitor 新增跟踪卡系统（cards.py + cards/{code}.md）：状态三态/四门槛/五问/证伪/指标字典/事件流/复盘三问/交易纪律，松发 603268 已建样例卡并迁移原 JSON 事件；总览页加状态灯/最近事件/证伪警示。
 - 2026-10-13: 松发 603268 订单/新闻全量化：订单逐笔升级为龙船订单库导出的 70 笔全量表（船型分层条形图）；新增 fetch_news.py 自动抓 imarine 搜索「恒力重工」（220 条，含《船厂订单汇总》周报）+「订单新闻动态」区块（月度分布+最新 20 条）；monitor-update.yml 增加抓取步骤并 git add monitor/data/。
 - 2026-12-17: 仓库迁移至 deserts1998（新建仓推送 main + gh-pages 全历史；旧仓 panhaoneo/DailyBoard 保留只读备份，其 workflow 早在 12-11 被手动全部禁用、不再运行）。新仓 Pages 为 Actions workflow 部署模式；本地 origin 指向新仓（SSH 别名 github-deserts1998 + deploy key），新增 old-github 远程指向旧仓。`IWENCAI_API_KEY` secret 因本机无副本暂未写入新仓，需手动补。
+- 2026-12-29: xwlb 抓取修复——mrxwlb 域名过期（原主源已死）且公共代理失灵导致 12-25、12-28 全链失败缺稿；新增央视网官方源 `scrapeCctv` 为首选（day 页 + 导读摘要 + 逐条正文，校验门≥8条/空正文≤30%），移除 mrxwlb 源与 TLS 跳过验证特例，页面 footer 数据来源改央视网；补齐 12-28 内容。
